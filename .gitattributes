@@ -1,8 +1,6 @@
-# Talar om för GitHub hur filerna ska räknas i språkstapeln (Languages)
 
-# Motorn är handskriven JavaScript – räkna den även om raderna är långa
+
 www/aura/motor.js linguist-language=JavaScript linguist-generated=false linguist-vendored=false linguist-detectable=true
 
-# Skisser och testsidan är hjälpmedel, inte själva dashboarden – räknas inte
 skisser/** linguist-documentation
 test/** linguist-documentation
