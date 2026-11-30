@@ -2,7 +2,7 @@
    AURA 2 · motorn bakom dashboarden
    Du behöver inte ändra något här – alla inställningar görs i "mitt_hem".
    ═══════════════════════════════════════════════════════════════════════════ */
-const VER = "3.19.0";
+const VER = "3.21.1";
 if (!window.Aura || window.Aura.v !== VER) {
   const gammal = window.Aura;
   if (gammal && gammal.timer) clearInterval(gammal.timer);
@@ -295,6 +295,19 @@ if (!window.Aura || window.Aura.v !== VER) {
     <linearGradient id="a-blad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5FBF72"/><stop offset="1" stop-color="#2E7D4A"/></linearGradient>
     <linearGradient id="a-kruka" x1="0" x2="1"><stop offset="0" stop-color="#C9B8A3"/><stop offset=".5" stop-color="#EFE5D8"/><stop offset="1" stop-color="#BBA894"/></linearGradient>
     <linearGradient id="a-gran" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3F8F5A"/><stop offset=".55" stop-color="#23663D"/><stop offset="1" stop-color="#164A2B"/></linearGradient>
+    <linearGradient id="a-konfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="a-kon" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#a-konfade)"/></mask>
+    <linearGradient id="a-konfade2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="a-konupp" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#a-konfade2)"/></mask>
+    <linearGradient id="a-skarmsida" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".28" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+    <linearGradient id="a-keramik" x1="0" x2="1"><stop offset="0" stop-color="#B9AC9C"/><stop offset=".45" stop-color="#EDE6DC"/><stop offset="1" stop-color="#A89A89"/></linearGradient>
+    <filter id="a-pol" filterUnits="userSpaceOnUse" x="-10" y="70" width="140" height="60"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="a-mjuk" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2"/></filter>
+    <radialGradient id="a-papper" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FBF8F2"/><stop offset=".7" stop-color="#E9E3D8"/><stop offset="1" stop-color="#CFC6B8"/></radialGradient>
+    <linearGradient id="a-tyg" x1="0" x2="1"><stop offset="0" stop-color="#5E6168"/><stop offset=".45" stop-color="#8C9097"/><stop offset="1" stop-color="#4E5157"/></linearGradient>
+    <pattern id="a-tygm" width="2.4" height="2.4" patternUnits="userSpaceOnUse"><rect width="1.2" height="1.2" fill="#000" opacity=".16"/><rect x="1.2" y="1.2" width="1.2" height="1.2" fill="#fff" opacity=".06"/></pattern>
+    <pattern id="a-hal" width="3.4" height="3" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".62" fill="#000" opacity=".28"/><circle cx="2.7" cy="2.5" r=".62" fill="#000" opacity=".28"/></pattern>
+    <linearGradient id="a-vitplast" x1="0" x2="1"><stop offset="0" stop-color="#D9D6D0"/><stop offset=".4" stop-color="#F4F2EE"/><stop offset="1" stop-color="#C9C5BE"/></linearGradient>
     <filter id="a-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
     <filter id="a-skugga" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000" flood-opacity=".22"/></filter>
   </defs></svg>`;
@@ -302,6 +315,10 @@ if (!window.Aura || window.Aura.v !== VER) {
     if (l.typ) return l.typ;
     const t = ((l.ikon || '') + ' ' + (l.namn || '') + ' ' + (s ? s.entity_id + ' ' + (s.attributes.friendly_name || '') : '')).toLowerCase();
     if (/julgran|gran\b|christmas|xmas|pine-tree/.test(t)) return 'gran';
+    if (/stjärn|stjarn|\bstar\b|adventsstj/.test(t)) return 'stjarna';
+    if (/svamp|mushroom|panthella/.test(t)) return 'svamp';
+    if (/lykta|lantern|fasad|outdoor|utelampa|utebelys|porch|vägglampa ute|up.?down/.test(t)) return 'lykta';
+    if (/f[öo]nsterlamp(a|an)\b/.test(t)) return 'fonster';
     if (/led|strip|list/.test(t)) return 'led';
     if (/(^|\s)switch\./.test(t) || /socket|uttag|power-plug/.test(t)) return /mån|moon|manen/.test(t) ? 'mane' : /fönster|fonster|window/.test(t) ? 'stake' : 'uttag';
     if (/mån|moon|manen/.test(t)) return 'mane';
@@ -335,7 +352,7 @@ if (!window.Aura || window.Aura.v !== VER) {
         ${on ? `<circle class="r-glod" cx="${x + (x > 60 ? r * .6 : -r * .6)}" cy="${y - 1}" r="${r * 1.9}" fill="rgb(${c})" opacity=".5" filter="url(#a-blur)"/>` : ''}
         <rect x="${x - 3}" y="${y - 3}" width="6" height="6" rx="1.5" fill="url(#a-guld)"/>
         <circle cx="${x + (x > 60 ? r * .8 : -r * .8)}" cy="${y - 1}" r="${r}" fill="${on ? `rgb(${c})` : 'url(#a-amber)'}" opacity="${on ? .92 : 1}"/>
-        <path d="M${x + (x > 60 ? r * .8 : -r * .8) - 3} ${y} q1.5 -4 3 0 t3 0" fill="none" stroke="${on ? '#FFF6D8' : '#8A6430'}" stroke-width="1.1"/>`;
+        <circle cx="${x + (x > 60 ? r * .8 : -r * .8) - r * .32}" cy="${y - 1 - r * .34}" r="${r * .3}" fill="#fff" opacity="${on ? .75 : .45}"/>`;
       g = `<path d="M60 0c9 5-9 11 0 18" fill="none" stroke="#55514B" stroke-width="1.4"/><rect x="56.5" y="17" width="7" height="6" rx="2" fill="url(#a-guld)"/>
         <rect x="58.3" y="22" width="3.4" height="86" rx="1.4" fill="url(#a-guld)"/><circle cx="60" cy="109" r="2.6" fill="url(#a-guld)"/>
         ${lampa(60, 62, 80, 56, 7.5)}${lampa(60, 66, 40, 60, 7.5)}
@@ -349,17 +366,17 @@ if (!window.Aura || window.Aura.v !== VER) {
       <rect x="44" y="86" width="32" height="6" rx="2" fill="url(#a-metall)"/><rect x="45" y="93" width="30" height="5" rx="2" fill="url(#a-metall)"/>
       <rect x="46" y="99" width="28" height="5" rx="2" fill="url(#a-metall)"/><path d="M52 105h16l-4 7h-8z" fill="#3C3A37"/>`;
     else if (typ === 'golv') g = `${glod(60, 44, 34, .55)}
-      <path d="M38 18h44l12 34H26z" fill="${on ? '#FBF3E3' : 'url(#a-skarm)'}" filter="url(#a-skugga)"/>
-      ${on ? `<path d="M30 52h60l14 40H16z" fill="rgb(${c})" opacity=".18"/>` : ''}
+      <path d="M38 18h44l12 34H26z" fill="${on ? '#FBF3E3' : 'url(#a-skarm)'}" filter="url(#a-skugga)"/><path d="M38 18h44l12 34H26z" fill="url(#a-skarmsida)"/>
+      ${on ? `<g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M30 52h60l14 40H16z" fill="rgb(${c})" mask="url(#a-kon)"/></g><ellipse cx="60" cy="112" rx="30" ry="5" fill="rgb(${c})" opacity=".32" filter="url(#a-pol)"/>` : ''}
       <rect x="58" y="52" width="4" height="56" fill="url(#a-guld)"/><ellipse cx="60" cy="110" rx="20" ry="4" fill="url(#a-guld)"/>`;
     else if (typ === 'tak') g = `<line x1="60" y1="0" x2="60" y2="34" stroke="#55514B" stroke-width="2"/>
-      ${on ? `<path d="M34 58h52l20 54H14z" fill="rgb(${c})" opacity=".2"/>` : ''}${glod(60, 66, 26, .75)}
+      ${on ? `<g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M34 58h52l20 54H14z" fill="rgb(${c})" mask="url(#a-kon)"/></g><ellipse cx="60" cy="112" rx="40" ry="5" fill="rgb(${c})" opacity=".32" filter="url(#a-pol)"/>` : ''}${glod(60, 66, 26, .75)}
       <path d="M30 60c0-17 13-28 30-28s30 11 30 28z" fill="url(#a-guld)" filter="url(#a-skugga)"/>
       <ellipse cx="60" cy="60" rx="30" ry="5" fill="${on ? `rgb(${c})` : '#CFC7BA'}"/>`;
     else if (typ === 'bord') g = `${glod(60, 42, 30, .55)}
-      <path d="M36 22h48l9 30H27z" fill="${on ? '#FFF6E6' : 'url(#a-skarm)'}" filter="url(#a-skugga)"/>
+      <path d="M36 22h48l9 30H27z" fill="${on ? '#FFF6E6' : 'url(#a-skarm)'}" filter="url(#a-skugga)"/><path d="M36 22h48l9 30H27z" fill="url(#a-skarmsida)"/>
       ${on ? `<ellipse cx="60" cy="52" rx="33" ry="4" fill="rgb(${c})" opacity=".7"/>` : ''}
-      <path d="M50 54h20c3 10 9 18 9 30 0 13-8 22-19 22s-19-9-19-22c0-12 6-20 9-30z" fill="url(#a-mork)"/>`;
+      <path d="M50 54h20c3 10 9 18 9 30 0 13-8 22-19 22s-19-9-19-22c0-12 6-20 9-30z" fill="url(#a-keramik)" filter="url(#a-skugga)"/><path d="M52 60c-3 9-6 15-6 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`;
     else if (typ === 'stake') g = `${on ? `<ellipse cx="60" cy="40" rx="50" ry="26" fill="rgb(${c})" opacity=".45" filter="url(#a-blur)"/>` : ''}
       <path d="M12 96 Q60 6 108 96" fill="none" stroke="url(#a-guld)" stroke-width="7"/><rect x="8" y="94" width="104" height="10" rx="3" fill="url(#a-guld)"/>
       ${[[24, 66], [37, 44], [49, 33], [60, 30], [71, 33], [83, 44], [96, 66]].map(([x, y]) => `<rect x="${x - 2.5}" y="${y - 12}" width="5" height="12" rx="1.5" fill="#F4EFE6"/>
@@ -371,29 +388,29 @@ if (!window.Aura || window.Aura.v !== VER) {
       <path d="${P}" fill="none" stroke="${on ? `rgb(${c})` : '#DAD4CA'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="3.5 5.5"/>
       ${on ? `<path d="${P}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1.5 7.5" opacity=".85"/>` : ''}`; }
     else if (typ === 'pendel') g = `<line x1="60" y1="0" x2="60" y2="26" stroke="#55514B" stroke-width="1.6"/>
-      ${on ? `<path d="M30 84h60l26 34H4z" fill="rgb(${c})" opacity=".2"/>` : ''}${glod(60, 74, 30, .7)}
+      ${on ? `<g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M30 84h60l26 34H4z" fill="rgb(${c})" mask="url(#a-kon)"/></g><ellipse cx="60" cy="116" rx="46" ry="5" fill="rgb(${c})" opacity=".32" filter="url(#a-pol)"/>` : ''}${glod(60, 74, 30, .7)}
       <path d="M48 34c4-6 20-6 24 0l8 10H40z" fill="#FBF9F5" filter="url(#a-skugga)"/>
-      <path d="M30 58c10-14 50-14 60 0l12 12H18z" fill="#FBF9F5" filter="url(#a-skugga)"/>
+      <path d="M30 58c10-14 50-14 60 0l12 12H18z" fill="#FBF9F5" filter="url(#a-skugga)"/><path d="M30 58c10-14 50-14 60 0l12 12H18z" fill="url(#a-skarmsida)"/>
       <path d="M44 76c6-6 26-6 32 0l5 7H39z" fill="#F1ECE4"/>
       ${on ? `<path d="M22 70h76l-4 3H26z" fill="rgb(${c})" opacity=".9"/><path d="M42 44h36l-3 2H45z" fill="rgb(${c})" opacity=".8"/><ellipse cx="60" cy="84" rx="18" ry="2.6" fill="rgb(${c})"/>`
         : '<path d="M22 70h76l-4 3H26z" fill="#D9D2C6"/>'}`;
     else if (typ === 'plafond') g = `<rect x="14" y="10" width="92" height="3" rx="1.5" fill="#D6CFC4"/>
-      ${on ? `<path d="M24 40h72l20 72H4z" fill="rgb(${c})" opacity=".16"/>` : ''}${glod(60, 30, 36, .65)}
+      ${on ? `<g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M24 40h72l20 72H4z" fill="rgb(${c})" mask="url(#a-kon)"/></g><ellipse cx="60" cy="112" rx="46" ry="5" fill="rgb(${c})" opacity=".32" filter="url(#a-pol)"/>` : ''}${glod(60, 30, 36, .65)}
       <path d="M20 16h80c0 16-18 28-40 28S20 32 20 16z" fill="url(#a-opal)" filter="url(#a-skugga)"/>
       ${on ? `<path d="M20 16h80c0 16-18 28-40 28S20 32 20 16z" fill="rgb(${c})" opacity=".32"/><ellipse cx="60" cy="28" rx="22" ry="7" fill="#FFF9EC" opacity=".7" filter="url(#a-blur)"/>`
         : '<ellipse cx="44" cy="24" rx="12" ry="4" fill="#fff" opacity=".7"/>'}
       <rect x="20" y="13" width="80" height="5" rx="2" fill="url(#a-metall)"/>`;
     else if (typ === 'vagg') g = `<rect x="12" y="44" width="12" height="44" rx="5" fill="url(#a-metall)" filter="url(#a-skugga)"/>
       <path d="M24 70c20 0 34-6 38-20" fill="none" stroke="url(#a-guld)" stroke-width="4" stroke-linecap="round"/>
-      ${on ? `<path d="M48 22h36l14-22H34z" fill="rgb(${c})" opacity=".2"/><path d="M50 52h32l10 22H40z" fill="rgb(${c})" opacity=".14"/>` : ''}${glod(66, 36, 30, .6)}
-      <path d="M46 52h40l-6-30H52z" fill="${on ? '#FFF6E6' : 'url(#a-skarm)'}" filter="url(#a-skugga)"/>
+      ${on ? `<g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M48 22h36l14-22H34z" fill="rgb(${c})" mask="url(#a-konupp)"/></g><g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M50 52h32l10 22H40z" fill="rgb(${c})" mask="url(#a-kon)"/></g>` : ''}${glod(66, 36, 30, .6)}
+      <path d="M46 52h40l-6-30H52z" fill="${on ? '#FFF6E6' : 'url(#a-skarm)'}" filter="url(#a-skugga)"/><path d="M46 52h40l-6-30H52z" fill="url(#a-skarmsida)"/>
       <ellipse cx="66" cy="22" rx="14" ry="2.6" fill="${on ? `rgb(${c})` : '#CFC7BA'}"/>`;
     else if (typ === 'spot') g = `<rect x="12" y="10" width="96" height="8" rx="4" fill="url(#a-mork)" filter="url(#a-skugga)"/>
-      ${[[28, 18], [60, 0], [92, -18]].map(([x, v]) => `<g transform="rotate(${v} ${x} 22)">${on ? `<path d="M${x - 8} 52L${x - 24} 116H${x + 24}L${x + 8} 52z" fill="rgb(${c})" opacity=".16"/>` : ''}
+      ${[[28, 18], [60, 0], [92, -18]].map(([x, v]) => `<g transform="rotate(${v} ${x} 22)">${on ? `<g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M${x - 8} 52L${x - 24} 116H${x + 24}L${x + 8} 52z" fill="rgb(${c})" mask="url(#a-kon)"/></g>` : ''}
         <rect x="${x - 1.6}" y="18" width="3.2" height="10" fill="#45423E"/><rect x="${x - 10}" y="28" width="20" height="26" rx="7" fill="url(#a-mork)"/>
         ${on ? `<circle class="r-glod" cx="${x}" cy="56" r="14" fill="rgb(${c})" opacity=".6" filter="url(#a-blur)"/>` : ''}<ellipse cx="${x}" cy="54" rx="8" ry="2.8" fill="${on ? `rgb(${c})` : '#2B2B2F'}"/></g>`).join('')}`;
     else if (typ === 'skrivbord') g = `<ellipse cx="32" cy="108" rx="22" ry="5" fill="url(#a-mork)"/>
-      ${on ? `<path d="M72 60L56 114H118L100 60z" fill="rgb(${c})" opacity=".18"/>` : ''}
+      ${on ? `<g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M72 60L56 114H118L100 60z" fill="rgb(${c})" mask="url(#a-kon)"/></g>` : ''}
       <path d="M32 106L46 62L80 36" fill="none" stroke="url(#a-metall)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="46" cy="62" r="4.5" fill="url(#a-mork)"/><circle cx="80" cy="36" r="4" fill="url(#a-mork)"/>
       ${glod(86, 60, 24, .65)}<path d="M76 30l16 4 12 24H70z" fill="url(#a-mork)" filter="url(#a-skugga)"/>
@@ -411,6 +428,39 @@ if (!window.Aura || window.Aura.v !== VER) {
       <circle cx="60" cy="56" r="40" fill="${on ? '#FFF4D6' : '#E4DED3'}" filter="url(#a-skugga)"/>
       <circle cx="46" cy="44" r="8" fill="rgba(0,0,0,.06)"/><circle cx="72" cy="66" r="11" fill="rgba(0,0,0,.05)"/><circle cx="70" cy="38" r="5" fill="rgba(0,0,0,.05)"/>
       ${on ? `<circle cx="60" cy="56" r="40" fill="rgb(${c})" opacity=".25"/>` : ''}<rect x="40" y="100" width="40" height="8" rx="4" fill="url(#a-mork)"/>`;
+    else if (typ === 'fonster') { const linne = Array.from({ length: 15 }, (_, i) => `<line x1="${38.5 + 3.2 * i}" y1="26" x2="${38.5 + 3.2 * i}" y2="58"/>`).join('');
+      g = `${glod(60, 42, 38, .55)}
+      ${on ? `<g filter="url(#a-mjuk)" opacity=".45"><path class="r-kon" d="M38 60h44l14 44H24z" fill="rgb(${c})" mask="url(#a-kon)"/></g>` : ''}
+      <path d="M36 26a24 5 0 0 1 48 0v30a24 5 0 0 1-48 0z" fill="${on ? '#FFF4E2' : '#E9E2D6'}" filter="url(#a-skugga)"/>
+      ${on ? `<path d="M36 26a24 5 0 0 1 48 0v30a24 5 0 0 1-48 0z" fill="rgb(${c})" opacity=".26"/>` : ''}
+      <g stroke="#000" stroke-opacity=".05" stroke-width="1">${linne}</g>
+      <path d="M36 26a24 5 0 0 1 48 0v30a24 5 0 0 1-48 0z" fill="url(#a-skarmsida)"/>
+      <ellipse cx="60" cy="26" rx="24" ry="5" fill="${on ? `rgb(${c})` : '#CFC7BA'}" opacity="${on ? .9 : 1}"/><ellipse cx="60" cy="26" rx="21" ry="3.6" fill="${on ? '#FFF8EA' : '#BDB4A6'}" opacity="${on ? .8 : .6}"/>
+      ${on ? `<ellipse cx="60" cy="56.5" rx="23" ry="3.4" fill="rgb(${c})" opacity=".9"/>` : ''}
+      <rect x="58.7" y="61" width="2.6" height="41" rx="1.3" fill="#26282C"/><rect x="59.3" y="62" width=".8" height="38" fill="#fff" opacity=".25"/>
+      <ellipse cx="60" cy="103" rx="17" ry="4.6" fill="url(#a-keramik)" filter="url(#a-skugga)"/><ellipse cx="60" cy="101.8" rx="15" ry="3.2" fill="#F3EEE7"/>`; }
+    else if (typ === 'stjarna') { const sp = (i, R, r) => { const a = Math.PI * i / 8 - Math.PI / 2, d = i % 2 ? r : R; return `${(60 + d * Math.cos(a)).toFixed(1)} ${(62 + d * Math.sin(a)).toFixed(1)}`; };
+      const P = 'M' + Array.from({ length: 16 }, (_, i) => sp(i, 46, 25)).join('L') + 'z';
+      const fasett = Array.from({ length: 8 }, (_, k) => `<path d="M60 62L${sp(2 * k, 46, 25)}L${sp(2 * k + 1, 46, 25)}z" fill="#000" opacity="${on ? .07 : .09}"/>`).join('');
+      const hal = Array.from({ length: 8 }, (_, k) => { const a = Math.PI * k / 4 - Math.PI / 2; return `<circle cx="${(60 + 27 * Math.cos(a)).toFixed(1)}" cy="${(62 + 27 * Math.sin(a)).toFixed(1)}" r="2.4"/><circle cx="${(60 + 15 * Math.cos(a + .39)).toFixed(1)}" cy="${(62 + 15 * Math.sin(a + .39)).toFixed(1)}" r="1.6"/>`; }).join('');
+      g = `<line x1="60" y1="0" x2="60" y2="17" stroke="#BDB7AE" stroke-width="1.4"/>
+      ${on ? `<circle class="r-glod" cx="60" cy="62" r="50" fill="rgb(${c})" opacity=".5" filter="url(#a-blur)"/>` : ''}
+      <path d="${P}" fill="${on ? '#FFEFD2' : 'url(#a-papper)'}" filter="url(#a-skugga)"/>
+      ${on ? `<path d="${P}" fill="rgb(${c})" opacity=".55"/><circle cx="60" cy="62" r="20" fill="#FFF8E8" opacity=".75" filter="url(#a-mjuk)"/>` : ''}${fasett}
+      <g fill="${on ? '#FFFBEF' : '#CDC5B8'}">${hal}<circle cx="60" cy="62" r="4.2"/></g>
+      <line x1="60" y1="108" x2="60" y2="113" stroke="#C9A35A" stroke-width="1.4"/><path d="M57.5 113h5l1.5 6h-8z" fill="url(#a-guld)"/>`; }
+    else if (typ === 'svamp') g = `${on ? `<circle class="r-glod" cx="60" cy="48" r="46" fill="rgb(${c})" opacity=".45" filter="url(#a-blur)"/>` : ''}
+      ${on ? `<g filter="url(#a-mjuk)" opacity=".5"><path class="r-kon" d="M30 58h60l12 46H18z" fill="rgb(${c})" mask="url(#a-kon)"/></g><ellipse cx="60" cy="106" rx="34" ry="5" fill="rgb(${c})" opacity=".3" filter="url(#a-pol)"/>` : ''}
+      <path d="M55.5 58h9l3.5 42h-16z" fill="url(#a-opal)"/><path d="M57 60h2l-1.2 38h-2.2z" fill="#fff" opacity=".5"/>
+      <ellipse cx="60" cy="102" rx="19" ry="5" fill="url(#a-opal)" filter="url(#a-skugga)"/><ellipse cx="60" cy="100.8" rx="16" ry="3.2" fill="#fff" opacity=".55"/>
+      <path d="M25 57c0-23 15.5-38 35-38s35 15 35 38z" fill="url(#a-opal)" filter="url(#a-skugga)"/>
+      ${on ? `<path d="M25 57c0-23 15.5-38 35-38s35 15 35 38z" fill="rgb(${c})" opacity=".3"/><ellipse cx="60" cy="46" rx="22" ry="11" fill="#FFFBF0" opacity=".75" filter="url(#a-mjuk)"/><ellipse cx="60" cy="57" rx="33" ry="3.6" fill="rgb(${c})"/><ellipse cx="60" cy="57" rx="22" ry="2.2" fill="#FFFBEF"/>`
+        : '<ellipse cx="45" cy="34" rx="11" ry="6" fill="#fff" opacity=".7"/><ellipse cx="60" cy="57" rx="34" ry="3.4" fill="#D8D2C8"/>'}`;
+    else if (typ === 'lykta') g = `${on ? `${glod(60, 60, 40, .32)}<g filter="url(#a-mjuk)" opacity=".75"><path class="r-kon" d="M48 30h24l24-30H24z" fill="rgb(${c})" mask="url(#a-konupp)"/><path class="r-kon" d="M48 90h24l24 30H24z" fill="rgb(${c})" mask="url(#a-kon)"/></g>` : ''}
+      <rect x="46" y="28" width="28" height="64" rx="6" fill="url(#a-mork)" stroke="rgba(255,255,255,.2)" filter="url(#a-skugga)"/>
+      <rect x="50.5" y="33" width="3.6" height="54" rx="1.8" fill="#fff" opacity=".15"/><rect x="46" y="59" width="28" height="1.6" fill="#000" opacity=".35"/>
+      <ellipse cx="60" cy="29" rx="13" ry="2.6" fill="${on ? `rgb(${c})` : '#16171A'}"/><ellipse cx="60" cy="91" rx="13" ry="2.6" fill="${on ? `rgb(${c})` : '#16171A'}"/>
+      ${on ? '<ellipse cx="60" cy="29" rx="8" ry="1.5" fill="#FFFBEF"/><ellipse cx="60" cy="91" rx="8" ry="1.5" fill="#FFFBEF"/>' : ''}`;
     else if (typ === 'uttag') g = `<rect x="22" y="22" width="76" height="76" rx="20" fill="#F7F5F1" filter="url(#a-skugga)"/>
       <circle cx="60" cy="60" r="24" fill="#EAE6DF"/><circle cx="51" cy="60" r="4" fill="#5A5650"/><circle cx="69" cy="60" r="4" fill="#5A5650"/>
       <circle cx="82" cy="34" r="4" fill="${on ? '#4ADE80' : '#C9C3BA'}" ${on ? 'class="r-led"' : ''}/>`;
@@ -423,11 +473,23 @@ if (!window.Aura || window.Aura.v !== VER) {
       <circle cx="60" cy="38" r="11" fill="#2E3138" stroke="rgba(255,255,255,.12)"/><circle cx="60" cy="38" r="5" fill="#15161A"/>
       <rect x="44" y="70" width="32" height="5" rx="2.5" fill="rgba(255,255,255,.1)"/></g>
       <circle cx="60" cy="86" r="3" fill="${on ? 'var(--acc)' : '#6B7280'}" ${on ? 'class="r-led"' : ''}/>`;
-    else if (typ === 'hogtalare') g = `${on ? `<circle class="r-pulsring" cx="60" cy="62" r="40" fill="none" stroke="var(--acc)" stroke-width="2"/><circle class="r-pulsring r2" cx="60" cy="62" r="40" fill="none" stroke="var(--acc)" stroke-width="2"/>` : ''}
-      <ellipse cx="60" cy="108" rx="26" ry="5" fill="rgba(0,0,0,.2)" filter="url(#a-blur)"/>
-      <rect x="36" y="18" width="48" height="88" rx="22" fill="url(#a-mork)"/>
-      <g fill="rgba(255,255,255,.13)">${Array.from({ length: 9 }, (_, r) => Array.from({ length: 5 }, (_, q) => `<circle cx="${46 + q * 7}" cy="${36 + r * 7}" r="1.4"/>`).join('')).join('')}</g>
-      <ellipse cx="60" cy="22" rx="18" ry="4" fill="rgba(255,255,255,.12)"/><circle cx="60" cy="98" r="2" fill="${on ? 'var(--acc)' : '#555'}"/>`;
+    else if (typ === 'hogtalare') g = `${on ? '<circle class="r-pulsring" cx="60" cy="62" r="40" fill="none" stroke="var(--acc)" stroke-width="1.6"/><circle class="r-pulsring r2" cx="60" cy="62" r="40" fill="none" stroke="var(--acc)" stroke-width="1.6"/>' : ''}
+      <ellipse cx="60" cy="108" rx="28" ry="5" fill="rgba(0,0,0,.25)" filter="url(#a-blur)"/>
+      <path d="M36 24a24 6 0 0 1 48 0v78a24 6 0 0 1-48 0z" fill="url(#a-tyg)" filter="url(#a-skugga)"/>
+      <path d="M36 24a24 6 0 0 1 48 0v78a24 6 0 0 1-48 0z" fill="url(#a-tygm)"/><path d="M36 24a24 6 0 0 1 48 0v78a24 6 0 0 1-48 0z" fill="url(#a-skarmsida)"/>
+      <path d="M36 96v6a24 6 0 0 0 48 0v-6a24 6 0 0 1-48 0z" fill="#000" opacity=".22"/>
+      <ellipse cx="60" cy="24" rx="24" ry="6" fill="#2C2E33"/><ellipse cx="60" cy="23.4" rx="22.6" ry="5" fill="#3A3D43"/>
+      ${on ? '<ellipse cx="60" cy="24" rx="17" ry="3.8" fill="var(--acc)" opacity=".7" filter="url(#a-mjuk)"/>' : ''}
+      <ellipse cx="60" cy="24" rx="15" ry="3.3" fill="none" stroke="${on ? 'var(--acc)' : '#5A5E66'}" stroke-width="2"/>
+      <circle cx="60" cy="24" r="1.6" fill="${on ? '#fff' : '#6B6F77'}"/>`;
+    else if (typ === 'sonos') g = `${on ? '<circle class="r-pulsring" cx="60" cy="64" r="40" fill="none" stroke="var(--acc)" stroke-width="1.6"/><circle class="r-pulsring r2" cx="60" cy="64" r="40" fill="none" stroke="var(--acc)" stroke-width="1.6"/>' : ''}
+      <ellipse cx="60" cy="109" rx="30" ry="5" fill="rgba(0,0,0,.25)" filter="url(#a-blur)"/>
+      <path d="M33 26a27 7 0 0 1 54 0v70c0 6-4 10-10 10H43c-6 0-10-4-10-10z" fill="url(#a-vitplast)" filter="url(#a-skugga)"/>
+      <path d="M36 40h48v54c0 5-3 8-8 8H44c-5 0-8-3-8-8z" fill="url(#a-hal)"/>
+      <path d="M33 26a27 7 0 0 1 54 0v70c0 6-4 10-10 10H43c-6 0-10-4-10-10z" fill="url(#a-skarmsida)" opacity=".7"/>
+      <ellipse cx="60" cy="26" rx="27" ry="7" fill="#F7F6F3"/><ellipse cx="60" cy="26" rx="25" ry="5.8" fill="#ECEAE6"/>
+      <g fill="#B9B5AE"><path d="M44.5 24.3l3 1.7-3 1.7z"/><rect x="51" y="25.2" width="5" height="1.5" rx=".7"/><rect x="64" y="25.2" width="5" height="1.5" rx=".7"/><rect x="65.75" y="23.45" width="1.5" height="5" rx=".7"/><path d="M72.5 24.3l-3 1.7 3 1.7z"/></g>
+      ${on ? '<circle cx="60" cy="34" r="4" fill="#fff" opacity=".8" filter="url(#a-mjuk)"/>' : ''}<circle cx="60" cy="34" r="1.5" fill="${on ? '#fff' : '#C9C5BE'}"/>`;
     else if (typ === 'kaffe') g = `<ellipse cx="60" cy="110" rx="40" ry="5" fill="rgba(0,0,0,.2)" filter="url(#a-blur)"/>
       <rect x="22" y="10" width="76" height="98" rx="12" fill="url(#a-mork)"/><rect x="30" y="18" width="60" height="22" rx="6" fill="#0B0C0F"/>
       <rect x="36" y="25" width="22" height="3" rx="1.5" fill="${on ? 'var(--acc)' : '#3A3D44'}"/><circle cx="78" cy="29" r="4" fill="url(#a-metall)"/>
@@ -1840,6 +1902,13 @@ if (!window.Aura || window.Aura.v !== VER) {
     .hhlay.medhl > .hlkort { grid-row:span 2; }
     .hhlay.medhl .hlkort .kh { flex-wrap:nowrap; } .hhlay.medhl .hlkort .kh .kh-t { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .hhlay.medhl .hlkort .kh-ik { display:none; } .hhlay.medhl .hlkort .kh .knapprad { margin-left:auto; flex-wrap:nowrap; }
     .hhlay.medhl .hl-fram, .hhlay.medhl .hl-snabb { display:block; }
+    /* Granskning 3.19.1: rubriken "Att handla" får plats bredvid knapparna (antalet står redan i "x av y i korgen") */
+    @media (min-width:1000px) and (min-height:580px) { .hhlay.medhl .hlkort .hl-antal { display:none; } .hhlay.medhl .hlkort .kh .knapprad { gap:4px; } .hhlay.medhl .hlkort .hl-k { width:30px; height:30px; }
+      .hhlay:is(.medspa, .medhl) .drycker { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:5px; } .hhlay:is(.medspa, .medhl) .dryck { padding:6px 2px; gap:3px; } }
+    .vx > :nth-child(2) { min-width:0; } .vx b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    @media (min-width:1000px) and (min-height:580px) { .hhlay .vx { gap:8px; } .hhlay .vx svg.ring { width:32px; height:32px; } .hhlay .vx b { font-size:13px; } .hhlay .vx .p { font-size:15px; } }
+    @media (max-width:600px) { .kh:has([data-a="allaav"]) .knapprad { flex-wrap:nowrap; gap:6px; } .kh:has([data-a="allaav"]) .knapp { padding-inline:11px; } .kh:has([data-a="allaav"]) .knapp ha-icon { display:none !important; }
+      .portgrid:not(.en) .port-knappar button { font-size:0; gap:0; padding:9px 0; } }
     .hhlay.medhl .hl-rad { padding:8px 4px; } .hhlay.medhl .hl-bild { width:46px; height:46px; border-radius:13px; } .hhlay.medhl .hl-n b { font-size:15px; }
     .hk-ib { display:flex; flex-direction:column; min-height:0; }
     .ib-fl { flex:none; display:flex; gap:4px; padding:3px; margin:-2px 0 10px; border-radius:999px; background:var(--yta2); }
@@ -2805,7 +2874,7 @@ if (!window.Aura || window.Aura.v !== VER) {
       const sp = S(A.valdSpelare(k));
       if (sp) { const pa = sp.state === 'playing';
         rutor.push(enhet({ namn: sp.attributes.friendly_name || 'Högtalare', sub: pa ? esc(sp.attributes.media_title || 'Spelar') : sp.state === 'paused' ? 'Pausad' : 'Tyst',
-          ikon: 'mdi:speaker', pa, produkt: A.produkt('hogtalare', pa), c: '150,140,255', attr: 'data-a="sida" data-v="media"',
+          ikon: 'mdi:speaker', pa, produkt: A.produkt(/sonos/i.test(sp.entity_id + ' ' + (sp.attributes.friendly_name || '')) ? 'sonos' : 'hogtalare', pa), c: '150,140,255', attr: 'data-a="sida" data-v="media"',
           tgl: `<button class="vxl ${pa ? 'pa' : ''}" data-a="media" data-d="media_play_pause" aria-label="Spela eller pausa"></button>` })); }
       if (k.kaffe) { const dr = S(`sensor.${k.kaffe}_driftstatus`), st = S(`switch.${k.kaffe}_av_pa`);
         if (dr || st) { const l = dr ? String(dr.state).split('.').pop().toLowerCase() : '', pa = st ? st.state === 'on' : true, br = l === 'run';
@@ -3976,6 +4045,7 @@ if (!window.Aura || window.Aura.v !== VER) {
     document.getElementById('aura-frigate')?.remove();
     const mork = !A.arLjus(k.tema), noir = /noir|glas|aurora/.test(k.tema), bg = noir ? '#141210' : mork ? '#111427' : '#FBF9F5', tx = noir ? '#F5EFE6' : mork ? '#EEF0FF' : '#1E1A15', y2 = noir ? '#1E1B17' : mork ? '#1A1E36' : '#F2EDE5';
     const kn = k.kameror.find(c => S(c) && (S(c).attributes.camera_name || c.replace('camera.', '')) === e.camera), lab = FRIGATE_ETIKETT[e.label] || e.label, sc = (e.data && e.data.top_score) || e.top_score;
+    const url = (f) => A.frigateUrl(k, e.id, f), knS = `flex:1;padding:14px;border-radius:16px;border:0;background:${y2};color:${tx};font:800 14px Manrope,sans-serif;cursor:pointer`;
     const m = document.createElement('div');
     m.id = 'aura-frigate';
     m.style.cssText = `position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(10,8,5,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:Manrope,system-ui,sans-serif;color:${tx};padding:12px;`;
@@ -3983,10 +4053,38 @@ if (!window.Aura || window.Aura.v !== VER) {
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><button data-v="x" style="width:40px;height:40px;border-radius:50%;border:0;background:${y2};color:${tx};font-size:18px;cursor:pointer">✕</button>
         <div><div style="font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;opacity:.55">${esc(kn ? namn(kn) : e.camera)} · ${esc(new Date(e.start_time * 1000).toLocaleString('sv-SE', { weekday: 'short', hour: '2-digit', minute: '2-digit' }))}</div>
         <div style="font-size:21px;font-weight:800;letter-spacing:-.03em">${esc(lab)}${sc ? ` <span style="font-size:14px;opacity:.55">${Math.round(sc * 100)} %</span>` : ''}</div></div></div>
-      ${e.has_clip ? `<video src="${A.frigateUrl(k, e.id, 'clip.mp4')}" poster="${A.frigateUrl(k, e.id, 'snapshot.jpg')}" controls autoplay muted playsinline style="width:100%;border-radius:18px;background:#000;display:block"></video>`
-        : `<img alt="" src="${A.frigateUrl(k, e.id, 'snapshot.jpg')}" style="width:100%;border-radius:18px;display:block;background:#000">`}
-      ${kn ? `<button data-v="live" style="width:100%;margin-top:12px;padding:14px;border-radius:16px;border:0;background:${y2};color:${tx};font:800 14px Manrope,sans-serif;cursor:pointer">Visa kameran live</button>` : ''}</div>`;
-    m.addEventListener('click', (ev) => { if (ev.target === m) return m.remove(); const b = ev.target.closest('[data-v]'); if (!b) return; m.remove();
+      ${e.has_clip ? `<video data-film controls autoplay muted playsinline poster="${url('snapshot.jpg')}" style="width:100%;border-radius:18px;background:#000;display:block">
+          <source src="${url('master.m3u8')}" type="application/vnd.apple.mpegurl"><source src="${url('clip.mp4')}" type="video/mp4"></video>`
+        : `<img alt="" src="${url('snapshot.jpg')}" style="width:100%;border-radius:18px;display:block;background:#000">`}
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button data-v="spara" style="${knS}">${e.has_clip ? 'Spara klippet' : 'Spara bilden'}</button>
+        ${kn ? `<button data-v="live" style="${knS}">Visa kameran live</button>` : ''}</div></div>`;
+    // Mobilen (iPhone/HA-appen) spelar Frigates HLS-ström, datorn mp4. Går inget av dem hämtas filmen och spelas härifrån.
+    const film = m.querySelector('video[data-film]');
+    if (film) { let bytt = false; const reserv = async () => { if (bytt || !film.isConnected) return; bytt = true;
+        try { const r = await fetch(url('clip.mp4')); if (!r.ok) return; film.src = URL.createObjectURL(await r.blob()); film.play().catch(() => {}); } catch (x) {} };
+      const k2 = film.querySelectorAll('source'); k2[k2.length - 1].addEventListener('error', reserv);
+      setTimeout(() => { if (film.readyState === 0) reserv(); }, 6000); }
+    // Spara: telefonen får dela-menyn (Spara video/bild), datorn laddar ner filen
+    const fil = e.has_clip ? 'clip.mp4' : 'snapshot.jpg', ext = e.has_clip ? 'mp4' : 'jpg', mime = e.has_clip ? 'video/mp4' : 'image/jpeg';
+    const filnamn = `${kn ? namn(kn) : e.camera} ${new Date(e.start_time * 1000).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' })}`.replace(/[^\wåäöÅÄÖ]+/g, '_') + '.' + ext;
+    const dela = !!(navigator.canShare && navigator.share) && matchMedia('(pointer: coarse)').matches;  // dela-menyn bara på telefon/platta
+    let klar = null; const hamta = () => klar || (klar = fetch(url(fil)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(bl => new File([bl], filnamn, { type: mime })));
+    let fardig = null;
+    if (dela) hamta().then(f => { fardig = f; }).catch(() => {});  // i mobilen hämtas filen direkt, så att dela-menyn kan öppnas på första trycket
+    const spara = async (knapp) => {
+      const t0 = e.has_clip ? 'Spara klippet' : 'Spara bilden';
+      if (dela && fardig) { try { await navigator.share({ files: [fardig], title: lab }); } catch (x) { if (x.name !== 'AbortError') window.open(url(fil), '_blank'); } return; }
+      knapp.disabled = true; knapp.textContent = 'Hämtar …';
+      try { const f = await hamta(); fardig = f;
+        if (dela && navigator.canShare({ files: [f] })) { knapp.textContent = 'Tryck för att spara'; knapp.disabled = false; return; }
+        const l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = f.name; document.body.appendChild(l); l.click();
+        setTimeout(() => { URL.revokeObjectURL(l.href); l.remove(); }, 5000); knapp.textContent = 'Sparad ✓';
+      } catch (x) { window.open(url(fil), '_blank'); knapp.textContent = t0; }
+      knapp.disabled = false; setTimeout(() => { if (knapp.isConnected && knapp.textContent === 'Sparad ✓') knapp.textContent = t0; }, 2500); };
+    m.addEventListener('click', (ev) => { if (ev.target === m) return m.remove(); const b = ev.target.closest('[data-v]'); if (!b) return;
+      if (b.dataset.v === 'spara') { A.vibb(6); return spara(b); }
+      m.remove();
       if (b.dataset.v === 'live' && kn) A.info([...A.kort].find(x => x.isConnected) || document.body, kn); });
     document.body.appendChild(m);
   };
@@ -5161,7 +5259,7 @@ if (!window.Aura || window.Aura.v !== VER) {
     const fr = tot ? `<div class="hl-fram"><div class="hl-fram-b"><i style="width:${Math.round(klara.length / tot * 100)}%"></i></div><span>${klara.length} av ${tot} i korgen${nE ? ` · <em>${ik('mdi:tag', 11)}${nE} på erbjudande</em>` : ''}</span></div>` : '';
     const sn = A.handlaVanliga(k).slice(0, 10);
     const snabb = sn.length ? `<div class="hl-snabb"><small>Snabbval</small><div class="hl-chips">${sn.map(n => `<button data-a="hlsnabb" data-v="${esc(n)}">${ik('mdi:plus', 13)}${esc(n)}</button>`).join('')}</div></div>` : '';
-    return kh('mdi:cart-outline', akt.length ? `Att handla · ${akt.length}` : 'Att handla', kn) + butikRad + fr + `<div class="hl-lista">
+    return kh('mdi:cart-outline', akt.length ? `Att handla<span class="hl-antal"> · ${akt.length}</span>` : 'Att handla', kn) + butikRad + fr + `<div class="hl-lista">
       ${A.handlaGrupper(akt).map(g => `<div class="hl-avd"><span class="hl-avd-ik">${ik(g.a[2], 13)}</span><span class="hl-avd-t">${g.a[1]}</span></div>${g.l.map(x => hlRad(x, false, i++)).join('')}`).join('') || tom('Listan är tom', 'mdi:cart-check')}
       ${klara.length ? `<div class="hl-korg"><span>${ik('mdi:basket-check-outline', 14)}I korgen · ${klara.length}</span><button data-a="handlarensa">Rensa</button></div>${klara.slice(0, 4).map(x => hlRad(x, true)).join('')}` : ''}</div>${snabb}`;
   };
